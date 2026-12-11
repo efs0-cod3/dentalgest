@@ -34,7 +34,20 @@ export function cssHoja(papel: TamanoPapel): string {
   return `
     @page { size: ${MEDIDAS[papel].size}; margin: 0.45in; }
     * { box-sizing: border-box; }
-    body { margin: 0; background: #f3f4f6; }
+
+    /* La hoja es papel: no sigue el tema de la app.
+       app.css pinta \`html, body { background-color: var(--color-white) }\`, y en
+       tema oscuro --color-white es #1a1f1e. El fondo del ELEMENTO RAÍZ se
+       propaga al lienzo de la página, así que la impresora sacaba la hoja
+       entera en negro con un recuadro blanco en medio: un cartucho por ficha.
+       Reiniciar solo \`body\` no bastaba, que es lo que había.
+       \`:root\` gana por especificidad (0,1,0) al \`html\` del tema (0,0,1). */
+    :root, body { background: #ffffff; }
+    :root[data-theme] { color-scheme: light; }
+
+    body { margin: 0; }
+    /* el gris de alrededor es solo para la vista previa en pantalla */
+    @media screen { body { background: #f3f4f6; } }
     .hoja-raiz { font-family: Georgia, 'Times New Roman', serif; color: #111827; }
     .barra {
       display: flex; gap: .5rem; justify-content: center; align-items: center;
@@ -125,7 +138,9 @@ export function cssHoja(papel: TamanoPapel): string {
       border-radius: .5rem; padding: .5rem .75rem;
     }
     @media print {
-      body { background: #ffffff; }
+      /* con !important por si el tema añade reglas más específicas: que la
+         página salga en blanco no es negociable */
+      :root, body { background: #ffffff !important; }
       .no-print { display: none !important; }
       .hoja { width: auto; min-height: 0; margin: 0; padding: 0; box-shadow: none; }
       /* el desplazamiento para cuadrar con el papel sí se imprime */
